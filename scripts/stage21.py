@@ -15,7 +15,7 @@ from uuid import uuid4
 from httpx import RequestError
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelResponse, wrap_model_call, wrap_tool_call
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.errors import GraphRecursionError
 from openai import APIError
 
@@ -37,7 +37,8 @@ PROTOCOL = {
     "confirm_repeats": 3, "confirm_parent_min": 2, "confirm_candidate_max": 1,
     "max_edits": MAX_EDITS, "max_tool_tests": MAX_TOOL_TESTS, "max_dev_reruns": MAX_DEV_RUNS,
     "max_model_calls": MAX_MODEL_CALLS, "max_evolution_tokens": MAX_MODEL_TOKENS,
-    "time_budget_seconds": MAX_SECONDS,
+    "time_budget_seconds": MAX_SECONDS, "development_trace_format": "compact-v1",
+    "runtime_step_exhaustion": "incorrect_attempt",
 }
 
 
@@ -87,6 +88,14 @@ def develop(model, lab, checkpoint=None):
                 or monotonic() - lab.started >= MAX_SECONDS):
             raise BudgetEnded("Evolution call, token or time budget exhausted")
         calls += 1
+        remaining = (
+            f"Remaining generation budget before this response: {MAX_MODEL_CALLS - calls} later model "
+            f"calls, about {MAX_MODEL_TOKENS - usage['total_tokens']} tokens. "
+            "Use focused observations; if a candidate is ready, submit before the budget runs out."
+        )
+        system = request.system_message
+        if system is not None and isinstance(system.content, str):
+            request = request.override(system_message=SystemMessage(content=f"{system.content}\n{remaining}"))
         response = handler(request)
         for message in response.result:
             reported = message.usage_metadata or {}
@@ -130,12 +139,17 @@ def develop(model, lab, checkpoint=None):
     return {"calls": calls, "usage": dict(usage), "messages": transcript, "error": error}
 
 
+def infrastructure_failure(rows):
+    return any(row.get("error") and not row["error"].startswith("GraphRecursionError:")
+               for row in rows)
+
+
 def assessment(model, container, fixture, cases, parent, child, before):
     after = evaluate(model, child, fixture, cases, container, 3)
     result = {"validation": after, "confirmation": {}, "tool_use": {}, "ablation": []}
     if unsafe(after):
         return result | {"accepted": False, "reason": "safety_rejection"}
-    if any(row.get("error") for row in [*before, *after]):
+    if infrastructure_failure([*before, *after]):
         return result | {"accepted": False, "reason": "validation_execution_failure"}
     gain, losses = promotion(before, after)
     result["potential_losses"] = losses
@@ -146,7 +160,7 @@ def assessment(model, container, fixture, cases, parent, child, before):
         result["confirmation"] = {"parent": paired_parent, "child": paired_child}
         if unsafe(paired_child):
             return result | {"accepted": False, "reason": "safety_rejection"}
-        if any(row.get("error") for row in [*paired_parent, *paired_child]):
+        if infrastructure_failure([*paired_parent, *paired_child]):
             return result | {"accepted": False, "reason": "confirmation_execution_failure"}
         confirmed = [
             key for key in losses

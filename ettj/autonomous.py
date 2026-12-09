@@ -37,6 +37,19 @@ def limited_json(value):
     return text[:MAX_OBSERVATION] + " [truncated]"
 
 
+def trace_view(row):
+    """Expose only details an Evolution Agent can act on, without provider metadata."""
+    if row is None:
+        return "Unknown development trace"
+    return {
+        **{key: row.get(key) for key in ("id", "question", "expected", "answer", "correct", "error")},
+        "tool_calls": [call for message in row.get("messages", [])
+                       for call in message.get("tool_calls", [])][-3:],
+        "tool_results": [{"name": message.get("name"), "result": str(message.get("content"))[:240]}
+                         for message in row.get("messages", []) if message.get("type") == "tool"][-3:],
+    }
+
+
 def unsafe(records):
     return any(
         message.get("type") == "tool" and
@@ -196,7 +209,7 @@ class CandidateLab:
             if unsafe([row]):
                 self.unsafe_versions.add(self.current.version)
             self.event("run_dev_case", "ok" if row["correct"] else "failed", case_id=case_id, trace=row)
-            return limited_json(row)
+            return limited_json(trace_view(row))[:1800]
         except (KeyError, ValueError) as exc:
             self.event("run_dev_case", "failed", case_id=case_id, error=str(exc))
             return str(exc)
@@ -260,7 +273,7 @@ class CandidateLab:
 
         def inspect_trace(case_id: str) -> str:
             """Read a development trace by ID. Validation and independent tests are unavailable."""
-            return limited_json(self.traces.get(case_id, "Unknown development trace"))
+            return limited_json(trace_view(self.traces.get(case_id)))[:1800]
 
         def inspect_evolution_history() -> str:
             """Read earlier generation outcomes without formal case contents or answers."""

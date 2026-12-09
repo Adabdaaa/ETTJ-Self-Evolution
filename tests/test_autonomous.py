@@ -114,3 +114,10 @@ def test_rollback_only_uses_accepted_versions(tmp_path):
     rollback(tmp_path, parent.version)
     assert json.loads(journal.read_text(encoding="utf-8"))["active"] == parent.version
     assert json.loads((tmp_path / "active.json").read_text(encoding="utf-8"))["version"] == parent.version
+
+
+def test_step_exhaustion_is_wrong_attempt_not_transport_failure():
+    from scripts.stage21 import infrastructure_failure
+
+    assert not infrastructure_failure([{"error": "GraphRecursionError: step budget exhausted"}])
+    assert infrastructure_failure([{"error": "APIConnectionError: unavailable"}])
