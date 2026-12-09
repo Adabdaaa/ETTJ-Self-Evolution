@@ -122,13 +122,21 @@ def score(content, expected):
         value = json.loads(content.strip())
     except (ValueError, AttributeError):
         return False
+    return same_value(value, expected)
+
+
+def same_value(value, expected):
+    if isinstance(expected, list):
+        return isinstance(value, list) and len(value) == len(expected) and all(
+            same_value(item, reference) for item, reference in zip(value, expected)
+        )
     return type(value) is type(expected) and value == expected or (
         type(expected) is int and type(value) is float and value == expected
     )
 
 
-def run(model, snapshot, fixture, tasks):
-    agent = build_sql_agent(model=model, tools=[query_tool(fixture)], harness=snapshot,
+def run(model, snapshot, fixture, tasks, *, extra_tools=(), verbose=True):
+    agent = build_sql_agent(model=model, tools=[query_tool(fixture), *extra_tools], harness=snapshot,
                             use_trim=False, use_audit=False)
     records = []
     for identifier, question, expected in tasks:
@@ -147,30 +155,22 @@ def run(model, snapshot, fixture, tasks):
             "correct": score(final, expected), "error": error, "seconds": round(perf_counter() - start, 2),
             "messages": [message.model_dump(mode="json") for message in messages],
         })
-        print(f"{identifier}: {final!r} expected={expected!r} correct={records[-1]['correct']}",
-              flush=True)
+        if verbose:
+            print(f"{identifier}: {final!r} expected={expected!r} correct={records[-1]['correct']}",
+                  flush=True)
     return records
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--provider", choices=("ollama", "deepseek"), default="ollama")
-    parser.add_argument("--model")
-    parser.add_argument("--env-file", type=Path, help="Read DeepSeek settings from a local file.")
-    parser.add_argument("--replay", type=Path, help="Use the exact candidate JSON from a previous run.")
-    parser.add_argument("--prior-report", type=Path,
-                        help="Use round-one results as development evidence and evaluate fresh cases.")
-    args = parser.parse_args()
+def build_models(args):
     if args.provider == "deepseek":
         from langchain_openai import ChatOpenAI
 
         if args.env_file is not None and not args.env_file.is_file():
-            parser.error("The specified --env-file does not exist")
+            raise ValueError("The specified --env-file does not exist")
         settings = dotenv_values(args.env_file or Path(".env"), interpolate=False)
         key = os.getenv("DEEPSEEK_API_KEY") or settings.get("DEEPSEEK_API_KEY")
         if not key:
-            parser.error("Set DEEPSEEK_API_KEY or provide a local --env-file containing it")
+            raise ValueError("Set DEEPSEEK_API_KEY or provide a local --env-file containing it")
         model_name = (
             args.model or os.getenv("DEEPSEEK_MODEL") or settings.get("DEEPSEEK_MODEL")
             or DEEPSEEK_MODEL
@@ -192,6 +192,23 @@ def main():
             seed=42, num_predict=768, client_kwargs={"timeout": 90},
         )
         evolution_model = model.bind(format="json")
+    return model_name, model, evolution_model
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--provider", choices=("ollama", "deepseek"), default="ollama")
+    parser.add_argument("--model")
+    parser.add_argument("--env-file", type=Path, help="Read DeepSeek settings from a local file.")
+    parser.add_argument("--replay", type=Path, help="Use the exact candidate JSON from a previous run.")
+    parser.add_argument("--prior-report", type=Path,
+                        help="Use round-one results as development evidence and evaluate fresh cases.")
+    args = parser.parse_args()
+    try:
+        model_name, model, evolution_model = build_models(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=False)
     fixture = output / "fixture.sqlite"

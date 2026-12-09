@@ -226,3 +226,17 @@ python -m scripts.try_evolution --out .\data\exports\evolution-demo
 使用团队 DeepSeek API 时，运行命令加上 `--provider deepseek`，通过环境变量或 `--env-file` 读取 `DEEPSEEK_API_KEY`。自定义网关可设置 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_MODEL`。输出目录必须是新目录。报告保留版本哈希、逐题答案、工具调用、耗时和 token 用量。
 
 已运行的第二轮 DeepSeek 实验中，基线和候选均为 4/4；候选在 4 道题上读取了生成的 Skill，SQL 查询由 10 次降至 8 次，模型用量由 8,070 增至 15,257 token。完整实验范围见 [实施计划](docs/superpowers/plans/2026-12-09-self-evolving-harness.md)。
+
+### 多代对照实验
+
+`scripts.compare_evolution` 从同一个初始 Harness 开始独立推进 Prompt、Skill 和 Tool 三组。30 题按批次划分为开发、验证、最终测试各 10 题。候选在相同验证题上净增通过题且没有逐题回退时才作为下一代父版本。各组锁定版本后再使用最终测试集。
+
+```powershell
+python -m scripts.compare_evolution --provider deepseek --rounds 2 --out .\data\exports\comparison
+```
+
+Tool 组需要可用的 Docker 守护进程和本地 `python:3.12-slim` 镜像，可用 `--tool-image` 指定另一个本地 Python 镜像。候选仅获得 Runtime 显式传入的查询数据。容器预检、候选自测和验证集上的真实工具调用都有记录。容器预检失败时，报告把 Tool 标记为阻塞，其余组继续。
+
+`rounds.json` 记录每代父版本、候选及准入决定；`active.json` 保存组内最终版本；`report.json` 保存冻结后的测试结果。
+
+跨进程继续实验时，用 `--continue-from` 指向已有结果目录，并用新的 `--out` 保存本次结果。继续运行要求提供方、模型和合成库哈希一致。脚本核对活动 Harness 是否对应最后一个获准版本，并从下一代编号继续。已评估过的同一版本复用原测试结果，最终测试答案不进入后续候选生成输入。
