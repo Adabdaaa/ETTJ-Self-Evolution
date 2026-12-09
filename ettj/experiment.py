@@ -111,8 +111,12 @@ quotes(tenant,quote_id,supplier_id,revision,amount) 中 amount 为元/件，正�
 最低单价相同的供应商按名称升序，排序题按所指定字段输出。"""
 
 
-def benchmark(path, *, stage_two=False, stage_21=False):
+def benchmark(path, *, stage_two=False, stage_21=False, stage_22=False):
     splits = {"development": [], "validation": [], "test": []}
+    if stage_22:
+        stage_21 = True
+        splits["transfer"] = []
+        splits["cross_transfer"] = []
     if stage_21:
         stage_two = True
         splits["historical"] = []
@@ -124,8 +128,8 @@ def benchmark(path, *, stage_two=False, stage_21=False):
              int(key != "s4" or tenant == "other"))
             for tenant in ("main", "other") for key, name in supplier_names.items()
         ])
-        for cohort in range(7 if stage_21 else 5 if stage_two else 6):
-            split = ("development", "development", "validation", "historical", "historical",
+        for cohort in range(11 if stage_22 else 7 if stage_21 else 5 if stage_two else 6):
+            split = "cross_transfer" if cohort >= 9 else "transfer" if cohort >= 7 else ("development", "development", "validation", "historical", "historical",
                      "test", "test")[cohort] if stage_21 else (
                 ("development", "development", "validation", "test", "test")[cohort]
             ) if stage_two else (

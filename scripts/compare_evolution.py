@@ -46,8 +46,8 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def evaluate(model, version, fixture, tasks, container, repeats=1):
-    snapshot = Harness(version.version, version.prompt + "\n\n" + FACTS,
+def evaluate(model, version, fixture, tasks, container, repeats=1, *, facts=FACTS):
+    snapshot = Harness(version.version, version.prompt + "\n\n" + facts,
                        MappingProxyType(dict(version.skills)))
     tools = [container.tool(name, description, source) for name, description, source in version.tools]
     tagged = [

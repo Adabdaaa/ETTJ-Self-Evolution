@@ -254,3 +254,20 @@ python -m scripts.stage21 --rounds 5 --out E:/AI/Artifacts/ettj-stage21-formal
 ```
 
 先配置 Docker 和本地 `python:3.12-slim`，按之前方式注入 DeepSeek 凭据。中断时用相同参数加 `--resume`，从最后一轮完整归档后继续；未完成的交互记录仍在原尝试目录。回滚用 `--rollback <group> <version>`，目标必须是初始版本或该组已有的获准版本。历史与独立测试分组结果只在各组版本锁定后生成。
+
+### Stage 2.2 持续进化实验
+
+实验 A 用同一初始版本、Stage 2.1 开发及验证库、模型、预算和晋升规则，比对原始与压缩后的 Evolution Agent。压缩只修改发送给模型的上下文投影，原工具回复和源码仍保存在审计轨迹中。模型可以按引用读回细节。候选标记绑定确切版本及已通过的自测；超预算时仅可移交已授权的版本。
+
+实验 B 从 Stage 2.1 报告中核对锁定的版本哈希，Prompt、Skill、Free 继承获准版本，Tool 从原始版本开始。每组和对照策略各运行十轮。能力路径要求净增至少 5 个百分点；效率路径允许下降至多 2 个百分点，同时 Token 或耗时减少至少 15%。效率候选及净增不足 8 个百分点的能力候选，须在一次完整重复验证中保持原路径。稳定能力退化和安全越权仍可否决候选。
+
+实验 C 预先选用实验 B 多目标 Free 的锁定版本，对照原始 Harness 与 Stage 2.1 锁定 Free。三级测试分别使用新实例与改写题、新任务类型、租赁数据库。租赁适应阶段只读取独立的租赁开发与验证数据，最终使用另一份测试库评估适应前后。
+
+```powershell
+$stage21 = 'E:/AI/Artifacts/ettj-stage21-verified'
+python -m scripts.stage22 --experiment A --previous $stage21 --out E:/AI/Artifacts/ettj-stage22-A
+python -m scripts.stage22 --experiment B --previous $stage21 --out E:/AI/Artifacts/ettj-stage22-B
+python -m scripts.transfer_evolution --previous $stage21 --experiment-b E:/AI/Artifacts/ettj-stage22-B --out E:/AI/Artifacts/ettj-stage22-C
+```
+
+A、B 使用 `--resume` 从最后一轮完整归档恢复。回滚使用 `--rollback <variant> <group> <version>`，可选该组起点或已获准版本。C 的逐版本评估结果可按锁定版本复用。使用已有 Docker 和 DeepSeek 配置。

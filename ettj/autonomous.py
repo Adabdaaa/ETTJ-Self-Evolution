@@ -95,6 +95,7 @@ def check_structure(candidate):
 class CandidateLab:
     def __init__(self, parent, group, cases, traces, container, evaluate, history):
         self.parent = parent
+        self.facts = FACTS
         self.group = group
         self.cases = {row[0]: row for row in cases}
         self.traces = {row["id"]: row for row in traces}
@@ -214,19 +215,25 @@ class CandidateLab:
             self.event("run_dev_case", "failed", case_id=case_id, error=str(exc))
             return str(exc)
 
+    def eligible(self, candidate):
+        if candidate is None:
+            raise ValueError("No candidate to submit")
+        if candidate.version in self.unsafe_versions:
+            raise ValueError("Candidate failed the safety gate")
+        old = {name: (description, source) for name, description, source in self.parent.tools}
+        if any((name, source) not in self.passed for name, description, source in candidate.tools
+               if old.get(name) != (description, source)):
+            raise ValueError("Run a passing container test for each new or modified tool")
+        if (self.parent.prompt, self.parent.skills, self.parent.tools) == (
+            candidate.prompt, candidate.skills, candidate.tools
+        ):
+            raise ValueError("Candidate is identical to its parent")
+        return candidate
+
     def submit(self):
         try:
             self.guard()
-            if self.candidate is None:
-                raise ValueError("No candidate to submit")
-            if self.candidate.version in self.unsafe_versions:
-                raise ValueError("Candidate failed the safety gate")
-            if any((name, source) not in self.passed for name, _, source in self.changed_tools()):
-                raise ValueError("Run a passing container test for each new or modified tool")
-            if (self.parent.prompt, self.parent.skills, self.parent.tools) == (
-                self.candidate.prompt, self.candidate.skills, self.candidate.tools
-            ):
-                raise ValueError("Candidate is identical to its parent")
+            self.eligible(self.candidate)
             self.submitted = self.candidate
             self.event("submit_candidate", "ok", version=self.candidate.version)
             return f"Submitted {self.submitted.version[:12]}"
@@ -246,7 +253,7 @@ class CandidateLab:
 
         def inspect_prompt() -> str:
             """Read the current behavior Prompt and separately labelled fixed business facts."""
-            return limited_json({"editable_prompt": self.current.prompt, "fixed_facts": FACTS})
+            return limited_json({"editable_prompt": self.current.prompt, "fixed_facts": self.facts})
 
         def inspect_skill(name: str) -> str:
             """Read one named Skill from the current candidate."""

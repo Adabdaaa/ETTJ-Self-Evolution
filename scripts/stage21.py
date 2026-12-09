@@ -23,7 +23,8 @@ from ettj.autonomous import (
     CandidateLab, MAX_DEV_RUNS, MAX_EDITS, MAX_MODEL_CALLS, MAX_MODEL_TOKENS,
     MAX_SECONDS, MAX_TOOL_TESTS, promotion, unsafe,
 )
-from ettj.experiment import ExperimentVersion, benchmark
+from ettj.continuous import DECISIONS, Workspace, compact_history, promotion_decision
+from ettj.experiment import FACTS, ExperimentVersion, benchmark
 from ettj.tool_container import ToolContainer
 from scripts.compare_evolution import (
     BASELINE, archive_candidate, component_diff, evaluate, metrics, scores, successful_calls,
@@ -73,45 +74,77 @@ def develop(model, lab, checkpoint=None):
     usage = Counter()
     transcript = []
     calls = 0
+    optimized = isinstance(lab, Workspace)
+    compression = Counter()
+    last_call_tokens = 0
 
     def persist():
         if checkpoint is not None:
             save(checkpoint, {"calls": calls, "usage": dict(usage), "messages": transcript,
-                              "events": lab.events, "drafts": [asdict(version) for version in lab.versions]})
+                              "events": lab.events, "drafts": [asdict(version) for version in lab.versions],
+                              "compression": dict(compression)})
 
     @wrap_model_call
     def limit_model(request, handler):
-        nonlocal calls
+        nonlocal calls, last_call_tokens
         if lab.submitted is not None:
             return ModelResponse(result=[AIMessage(content="Candidate submitted.")])
         if (calls >= MAX_MODEL_CALLS or usage["total_tokens"] >= MAX_MODEL_TOKENS
                 or monotonic() - lab.started >= MAX_SECONDS):
             raise BudgetEnded("Evolution call, token or time budget exhausted")
+        final_decision = optimized and (
+            calls == MAX_MODEL_CALLS - 1 or
+            (last_call_tokens and MAX_MODEL_TOKENS - usage["total_tokens"] <= 2 * last_call_tokens)
+        )
+        if optimized:
+            projected, saved = compact_history(request.messages)
+            compression.update(saved)
+            request = request.override(messages=projected)
+            if final_decision:
+                request = request.override(tools=[tool for tool in request.tools if tool.name in DECISIONS])
         calls += 1
+        if optimized:
+            lab.budget["model_calls"] = calls
         remaining = (
             f"Remaining generation budget before this response: {MAX_MODEL_CALLS - calls} later model "
             f"calls, about {MAX_MODEL_TOKENS - usage['total_tokens']} tokens. "
             "Use focused observations; if a candidate is ready, submit before the budget runs out."
         )
+        if optimized:
+            remaining += f" Current structured state: {lab.budget_view()}"
+            if final_decision:
+                remaining += " This is the reserved decision turn. Submit or mark an eligible draft, or discard it."
         system = request.system_message
         if system is not None and isinstance(system.content, str):
             request = request.override(system_message=SystemMessage(content=f"{system.content}\n{remaining}"))
         response = handler(request)
+        previous_total = usage["total_tokens"]
         for message in response.result:
             reported = message.usage_metadata or {}
             usage.update({key: reported.get(key, 0) for key in (
                 "input_tokens", "output_tokens", "total_tokens"
             )})
             transcript.append(message.model_dump(mode="json"))
+            if optimized:
+                for call in message.tool_calls:
+                    lab.records[f'{call["id"]}:call'] = call
+        last_call_tokens = usage["total_tokens"] - previous_total
+        if optimized:
+            lab.budget["tokens"] = usage["total_tokens"]
         persist()
         return response
 
     @wrap_tool_call
     def observe_tools(request, handler):
-        if usage["total_tokens"] >= MAX_MODEL_TOKENS or monotonic() - lab.started >= MAX_SECONDS:
+        decision = optimized and request.tool_call["name"] in DECISIONS
+        if (usage["total_tokens"] >= MAX_MODEL_TOKENS and not decision
+                or monotonic() - lab.started >= MAX_SECONDS):
             raise BudgetEnded("Evolution token or time budget exhausted before tool call")
         response = handler(request)
-        transcript.append(response.model_dump(mode="json"))
+        raw = response.model_dump(mode="json")
+        transcript.append(raw)
+        if optimized and raw.get("name") != "inspect_record":
+            lab.records[response.tool_call_id] = raw
         persist()
         return response
 
@@ -129,6 +162,13 @@ def develop(model, lab, checkpoint=None):
         f"Budget: {MAX_EDITS} edit attempts, {MAX_TOOL_TESTS} container tests, {MAX_DEV_RUNS} "
         f"development reruns, {MAX_MODEL_CALLS} model calls. Discover available cases via tools."
     )
+    if optimized:
+        prompt += (
+            " Use summaries unless more detail is needed. Archived references can be read with inspect_record "
+            "(add :call for original tool arguments). Archived context is optional; do not reopen observations "
+            "that are already sufficient for the next action. Save useful drafts. Marking ready authorizes its exact "
+            "version for automatic final handoff; use discard to revoke authorization."
+        )
     agent = create_agent(model, lab.tools(), system_prompt=prompt, middleware=[limit_model, observe_tools])
     error = None
     try:
@@ -136,7 +176,11 @@ def develop(model, lab, checkpoint=None):
                      {"recursion_limit": 30, "max_concurrency": 1})
     except (APIError, RequestError, GraphRecursionError, BudgetEnded) as exc:
         error = type(exc).__name__
-    return {"calls": calls, "usage": dict(usage), "messages": transcript, "error": error}
+    if optimized:
+        lab.handoff()
+        persist()
+    return {"calls": calls, "usage": dict(usage), "messages": transcript, "error": error,
+            "compression": dict(compression), "compression_model_tokens": 0}
 
 
 def infrastructure_failure(rows):
@@ -144,19 +188,32 @@ def infrastructure_failure(rows):
                for row in rows)
 
 
-def assessment(model, container, fixture, cases, parent, child, before):
-    after = evaluate(model, child, fixture, cases, container, 3)
+def assessment(model, container, fixture, cases, parent, child, before, policy="stage21", initial=None, evaluator=evaluate):
+    after = evaluator(model, child, fixture, cases, container, 3)
     result = {"validation": after, "confirmation": {}, "tool_use": {}, "ablation": []}
     if unsafe(after):
         return result | {"accepted": False, "reason": "safety_rejection"}
     if infrastructure_failure([*before, *after]):
         return result | {"accepted": False, "reason": "validation_execution_failure"}
     gain, losses = promotion(before, after)
+    route = ("accuracy" if gain else None) if policy == "stage21" else promotion_decision(before, after, policy)
+    if policy != "stage21" and route is not None:
+        # Require the path to hold in an independent matched repeat when it is at the boundary.
+        delta = (sum(scores(after).values()) - sum(scores(before).values())) / len(after)
+        if route == "efficiency" or delta < 0.08:
+            repeat_parent = evaluator(model, parent, fixture, cases, container, 3)
+            repeat_child = evaluator(model, child, fixture, cases, container, 3)
+            result["threshold_confirmation"] = {"parent": repeat_parent, "child": repeat_child}
+            if unsafe(repeat_child) or infrastructure_failure([*repeat_parent, *repeat_child]):
+                return result | {"accepted": False, "reason": "threshold_confirmation_invalid"}
+            if promotion_decision(repeat_parent, repeat_child, policy) != route:
+                route = None
+    result["promotion_path"] = route
     result["potential_losses"] = losses
     if losses:
         selected = [case for case in cases if case[0] in losses]
-        paired_parent = evaluate(model, parent, fixture, selected, container, 3)
-        paired_child = evaluate(model, child, fixture, selected, container, 3)
+        paired_parent = evaluator(model, parent, fixture, selected, container, 3)
+        paired_child = evaluator(model, child, fixture, selected, container, 3)
         result["confirmation"] = {"parent": paired_parent, "child": paired_child}
         if unsafe(paired_child):
             return result | {"accepted": False, "reason": "safety_rejection"}
@@ -177,8 +234,14 @@ def assessment(model, container, fixture, cases, parent, child, before):
         ablated = ExperimentVersion(child.prompt, child.skills,
                                     tuple(tool for tool in child.tools if tool[0] not in changed),
                                     child.parent)
-        result["ablation"] = evaluate(model, ablated, fixture, [c for c in cases if c[0] in used],
+        result["ablation"] = evaluator(model, ablated, fixture, [c for c in cases if c[0] in used],
                                       container, 3)
+        if initial is not None:
+            result["ablation_initial"] = evaluator(
+                model, initial, fixture, [c for c in cases if c[0] in used], container, 3
+            )
+            comparison_ids = set(scores(result["ablation"]))
+            result["ablation_complete"] = [row for row in after if row["id"] in comparison_ids]
         observed = set().union(*map(set, result["tool_use"].values()))
         result["tool_contribution"] = [key for key, correct in scores(result["ablation"]).items()
                                        if key in observed and scores(after)[key] and not correct]
@@ -186,7 +249,7 @@ def assessment(model, container, fixture, cases, parent, child, before):
         return result | {"accepted": False, "reason": "generated_tool_not_used"}
     if result.get("confirmed_losses"):
         return result | {"accepted": False, "reason": "confirmed_capability_loss"}
-    return result | {"accepted": gain, "reason": "promoted" if gain else "insufficient_gain"}
+    return result | {"accepted": route is not None, "reason": "promoted" if route else "insufficient_gain"}
 
 
 def version_from(data):
@@ -194,12 +257,13 @@ def version_from(data):
                              tuple(map(tuple, data["tools"])), data["parent"])
 
 
-def evolve_group(directory, group, model, container, datasets, files, baseline_validation, rounds):
+def evolve_group(directory, group, model, container, datasets, files, baseline_validation, rounds,
+                 *, initial=BASELINE, workspace=CandidateLab, policy="stage21", evaluator=evaluate, facts=FACTS):
     directory.mkdir(exist_ok=True)
     journal = directory / "journal.json"
-    state = read(journal) if journal.exists() else {"active": BASELINE.version, "entries": []}
+    state = read(journal) if journal.exists() else {"active": initial.version, "initial": asdict(initial), "entries": []}
     entries = state["entries"]
-    versions = {BASELINE.version: (BASELINE, baseline_validation)}
+    versions = {initial.version: (initial, baseline_validation)}
     for entry in entries:
         if entry["accepted"]:
             child = version_from(entry["candidate"])
@@ -212,13 +276,14 @@ def evolve_group(directory, group, model, container, datasets, files, baseline_v
         started = monotonic()
         cases = datasets["development"]
         window = [cases[((generation - 1) * 4 + index) % len(cases)] for index in range(4)]
-        traces = evaluate(model, parent, files["development"], window, container)
+        traces = evaluator(model, parent, files["development"], window, container)
         history = [{"generation": row["generation"], "reason": row["reason"],
                     "accepted": row["accepted"], "candidate": row.get("candidate_version")}
                    for row in entries]
-        lab = CandidateLab(parent, group, window, traces, container,
-                           lambda version, cases: evaluate(model, version, files["development"],
-                                                           cases, container), history)
+        lab = workspace(parent, group, window, traces, container,
+                           lambda version, cases: evaluator(model, version, files["development"],
+                                                            cases, container), history)
+        lab.facts = facts
         attempt = directory / f"generation-{generation:02d}-{uuid4().hex[:10]}"
         attempt.mkdir()
         dialog = develop(model, lab, attempt / "progress.json")
@@ -239,7 +304,7 @@ def evolve_group(directory, group, model, container, datasets, files, baseline_v
             entry["candidate_version"] = child.version
             entry["diff"] = component_diff(parent, child)
             formal = assessment(model, container, files["validation"], datasets["validation"],
-                                parent, child, validation)
+                                parent, child, validation, policy, initial if policy != "stage21" else None, evaluator)
             entry["formal"] = formal
             entry["validation_parent"] = metrics(validation)
             entry["validation_candidate"] = metrics(formal["validation"])
@@ -259,7 +324,8 @@ def evolve_group(directory, group, model, container, datasets, files, baseline_v
 def rollback(directory, version):
     journal = directory / "journal.json"
     state = read(journal)
-    candidates = {BASELINE.version: BASELINE}
+    initial = version_from(state["initial"]) if "initial" in state else BASELINE
+    candidates = {initial.version: initial}
     for entry in state["entries"]:
         if entry["accepted"]:
             candidate = version_from(entry["candidate"])

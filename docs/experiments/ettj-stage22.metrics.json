@@ -1,0 +1,573 @@
+{
+  "A": {
+    "protocol": {
+      "experiment": "A",
+      "rounds": 5,
+      "groups": [
+        "prompt",
+        "skill",
+        "tool",
+        "free"
+      ],
+      "variants": [
+        "original",
+        "compact"
+      ],
+      "model": "deepseek-flash",
+      "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "shared_protocol": {
+        "development_window": 4,
+        "validation_repeats": 3,
+        "test_repeats": 3,
+        "historical_repeats": 2,
+        "gain_percentage_points": 10,
+        "confirm_repeats": 3,
+        "confirm_parent_min": 2,
+        "confirm_candidate_max": 1,
+        "max_edits": 4,
+        "max_tool_tests": 6,
+        "max_dev_reruns": 3,
+        "max_model_calls": 12,
+        "max_evolution_tokens": 48000,
+        "time_budget_seconds": 120,
+        "development_trace_format": "compact-v1",
+        "runtime_step_exhaustion": "incorrect_attempt"
+      },
+      "fixtures": {
+        "development": "3e6c15a85ebe282d164230e59a8abad105685fffda3d96a1882ae9558d71cdf5",
+        "validation": "c4e070b65947ea36e3f3efec9d16e4f3c701ab7d3226495e42fba25a86e17f4a"
+      },
+      "split_sha256": "9cc25e0a637b018b71418944dc5b99950c3c90e8e6e22ff2ce47d79baf1d929d",
+      "seeds": {
+        "prompt": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "skill": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "free": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b"
+      },
+      "context": "indexed-projection-v1",
+      "promotion": {
+        "development_window": 4,
+        "validation_repeats": 3,
+        "test_repeats": 3,
+        "historical_repeats": 2,
+        "gain_percentage_points": 10,
+        "confirm_repeats": 3,
+        "confirm_parent_min": 2,
+        "confirm_candidate_max": 1,
+        "max_edits": 4,
+        "max_tool_tests": 6,
+        "max_dev_reruns": 3,
+        "max_model_calls": 12,
+        "max_evolution_tokens": 48000,
+        "time_budget_seconds": 120,
+        "development_trace_format": "compact-v1",
+        "runtime_step_exhaustion": "incorrect_attempt"
+      }
+    },
+    "locked": {
+      "original/prompt": "b3ee2842d6a1b4dd7c22ec23a2f9a98b26f3c504aaa0c508724b5e473a754255",
+      "original/skill": "95d051576da2a676a2be5f649e920049f5aba0af7a4eb6ea9e21a9419d661479",
+      "original/tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+      "original/free": "f1439d8a0f06ebde0482858bdd4d82183cabd370575b38ab615e90e34e01b8c3",
+      "compact/prompt": "dec490bec8827c0d73ce97f2ad0393f0b5140e66b3b08a9dc4a68640d47999e5",
+      "compact/skill": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+      "compact/tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+      "compact/free": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b"
+    },
+    "groups": {
+      "original/prompt": {
+        "rounds": 5,
+        "submitted": 2,
+        "promoted": 1,
+        "longest_consecutive_round_promotions": 1,
+        "budget_ended": 3,
+        "repair_count": 0,
+        "evolution_tokens": 240835,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 0,
+        "repeated_observations": 0,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 142.687
+      },
+      "original/skill": {
+        "rounds": 5,
+        "submitted": 3,
+        "promoted": 1,
+        "longest_consecutive_round_promotions": 1,
+        "budget_ended": 2,
+        "repair_count": 2,
+        "evolution_tokens": 219724,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 0,
+        "repeated_observations": 0,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 169.28
+      },
+      "original/tool": {
+        "rounds": 5,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 5,
+        "repair_count": 4,
+        "evolution_tokens": 274849,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 0,
+        "repeated_observations": 0,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 153.766
+      },
+      "original/free": {
+        "rounds": 5,
+        "submitted": 5,
+        "promoted": 1,
+        "longest_consecutive_round_promotions": 1,
+        "budget_ended": 0,
+        "repair_count": 2,
+        "evolution_tokens": 171521,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 0,
+        "repeated_observations": 0,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 164.186
+      },
+      "compact/prompt": {
+        "rounds": 5,
+        "submitted": 2,
+        "promoted": 1,
+        "longest_consecutive_round_promotions": 1,
+        "budget_ended": 3,
+        "repair_count": 0,
+        "evolution_tokens": 170667,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 84332,
+        "repeated_observations": 22,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 116.718
+      },
+      "compact/skill": {
+        "rounds": 5,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 5,
+        "repair_count": 0,
+        "evolution_tokens": 199876,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 129450,
+        "repeated_observations": 31,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 62.124
+      },
+      "compact/tool": {
+        "rounds": 5,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 5,
+        "repair_count": 0,
+        "evolution_tokens": 204203,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 144796,
+        "repeated_observations": 4,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 61.532
+      },
+      "compact/free": {
+        "rounds": 5,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 5,
+        "repair_count": 0,
+        "evolution_tokens": 203517,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 131415,
+        "repeated_observations": 21,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 60.671
+      }
+    },
+    "seed_validation": {
+      "prompt": {
+        "correct": 20,
+        "attempts": 30,
+        "seconds": 89.24,
+        "input_tokens": 85216,
+        "output_tokens": 10007,
+        "total_tokens": 95223
+      },
+      "skill": {
+        "correct": 20,
+        "attempts": 30,
+        "seconds": 89.24,
+        "input_tokens": 85216,
+        "output_tokens": 10007,
+        "total_tokens": 95223
+      },
+      "tool": {
+        "correct": 20,
+        "attempts": 30,
+        "seconds": 89.24,
+        "input_tokens": 85216,
+        "output_tokens": 10007,
+        "total_tokens": 95223
+      },
+      "free": {
+        "correct": 20,
+        "attempts": 30,
+        "seconds": 89.24,
+        "input_tokens": 85216,
+        "output_tokens": 10007,
+        "total_tokens": 95223
+      }
+    },
+    "totals": {
+      "original": {
+        "rounds": 20,
+        "submitted": 10,
+        "promoted": 3,
+        "budget_ended": 10,
+        "evolution_tokens": 906929,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0
+      },
+      "compact": {
+        "rounds": 20,
+        "submitted": 2,
+        "promoted": 1,
+        "budget_ended": 18,
+        "evolution_tokens": 778263,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0
+      }
+    }
+  },
+  "B": {
+    "protocol": {
+      "experiment": "B",
+      "rounds": 10,
+      "groups": [
+        "prompt",
+        "skill",
+        "tool",
+        "free"
+      ],
+      "variants": [
+        "accuracy",
+        "multi"
+      ],
+      "model": "deepseek-flash",
+      "image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "shared_protocol": {
+        "development_window": 4,
+        "validation_repeats": 3,
+        "test_repeats": 3,
+        "historical_repeats": 2,
+        "gain_percentage_points": 10,
+        "confirm_repeats": 3,
+        "confirm_parent_min": 2,
+        "confirm_candidate_max": 1,
+        "max_edits": 4,
+        "max_tool_tests": 6,
+        "max_dev_reruns": 3,
+        "max_model_calls": 12,
+        "max_evolution_tokens": 48000,
+        "time_budget_seconds": 120,
+        "development_trace_format": "compact-v1",
+        "runtime_step_exhaustion": "incorrect_attempt"
+      },
+      "fixtures": {
+        "development": "3e6c15a85ebe282d164230e59a8abad105685fffda3d96a1882ae9558d71cdf5",
+        "validation": "c4e070b65947ea36e3f3efec9d16e4f3c701ab7d3226495e42fba25a86e17f4a"
+      },
+      "split_sha256": "9cc25e0a637b018b71418944dc5b99950c3c90e8e6e22ff2ce47d79baf1d929d",
+      "seeds": {
+        "prompt": "c5b3279f013b3e86376a7c6c44e201448433e14b9ebe78a20dd821d25199575d",
+        "skill": "40100811cada8486757ab087e3464ce0b1f67ac330443dd8838f4c5fe999a99d",
+        "tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "free": "9f0c9daee759da265c9dc65a6c00f6f20bd375b071531203756010622f02d7c9"
+      },
+      "context": "indexed-projection-v1",
+      "promotion": {
+        "accuracy_gain_points": 5,
+        "efficiency_noninferiority_points": 2,
+        "efficiency_savings_percent": 15,
+        "borderline_accuracy_gain_points": 8,
+        "confirm_all_efficiency_passes": true
+      }
+    },
+    "locked": {
+      "accuracy/prompt": "c5b3279f013b3e86376a7c6c44e201448433e14b9ebe78a20dd821d25199575d",
+      "accuracy/skill": "40100811cada8486757ab087e3464ce0b1f67ac330443dd8838f4c5fe999a99d",
+      "accuracy/tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+      "accuracy/free": "9f0c9daee759da265c9dc65a6c00f6f20bd375b071531203756010622f02d7c9",
+      "multi/prompt": "c5b3279f013b3e86376a7c6c44e201448433e14b9ebe78a20dd821d25199575d",
+      "multi/skill": "40100811cada8486757ab087e3464ce0b1f67ac330443dd8838f4c5fe999a99d",
+      "multi/tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+      "multi/free": "9f0c9daee759da265c9dc65a6c00f6f20bd375b071531203756010622f02d7c9"
+    },
+    "groups": {
+      "accuracy/prompt": {
+        "rounds": 10,
+        "submitted": 1,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 9,
+        "repair_count": 1,
+        "evolution_tokens": 441944,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 452925,
+        "repeated_observations": 66,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 189.25
+      },
+      "accuracy/skill": {
+        "rounds": 10,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 10,
+        "repair_count": 2,
+        "evolution_tokens": 406391,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 333201,
+        "repeated_observations": 80,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 131.938
+      },
+      "accuracy/tool": {
+        "rounds": 10,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 10,
+        "repair_count": 0,
+        "evolution_tokens": 393420,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 273211,
+        "repeated_observations": 15,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 131.391
+      },
+      "accuracy/free": {
+        "rounds": 10,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 10,
+        "repair_count": 1,
+        "evolution_tokens": 402496,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 373005,
+        "repeated_observations": 114,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 126.841
+      },
+      "multi/prompt": {
+        "rounds": 10,
+        "submitted": 2,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 8,
+        "repair_count": 2,
+        "evolution_tokens": 415860,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 333438,
+        "repeated_observations": 161,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 189.296
+      },
+      "multi/skill": {
+        "rounds": 10,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 10,
+        "repair_count": 0,
+        "evolution_tokens": 403639,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 348649,
+        "repeated_observations": 56,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 124.249
+      },
+      "multi/tool": {
+        "rounds": 10,
+        "submitted": 0,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 10,
+        "repair_count": 0,
+        "evolution_tokens": 406394,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 267856,
+        "repeated_observations": 46,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 127.937
+      },
+      "multi/free": {
+        "rounds": 10,
+        "submitted": 1,
+        "promoted": 0,
+        "longest_consecutive_round_promotions": 0,
+        "budget_ended": 9,
+        "repair_count": 0,
+        "evolution_tokens": 417948,
+        "compression_model_tokens": 0,
+        "context_chars_removed": 404815,
+        "repeated_observations": 116,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0,
+        "wall_seconds": 201.25
+      }
+    },
+    "seed_validation": {
+      "prompt": {
+        "correct": 22,
+        "attempts": 30,
+        "seconds": 67.68,
+        "input_tokens": 84651,
+        "output_tokens": 8531,
+        "total_tokens": 93182
+      },
+      "skill": {
+        "correct": 26,
+        "attempts": 30,
+        "seconds": 84.41,
+        "input_tokens": 120672,
+        "output_tokens": 11022,
+        "total_tokens": 131694
+      },
+      "tool": {
+        "correct": 19,
+        "attempts": 30,
+        "seconds": 83.87,
+        "input_tokens": 81355,
+        "output_tokens": 9828,
+        "total_tokens": 91183
+      },
+      "free": {
+        "correct": 28,
+        "attempts": 30,
+        "seconds": 83.68,
+        "input_tokens": 110496,
+        "output_tokens": 11295,
+        "total_tokens": 121791
+      }
+    },
+    "totals": {
+      "accuracy": {
+        "rounds": 40,
+        "submitted": 1,
+        "promoted": 0,
+        "budget_ended": 39,
+        "evolution_tokens": 1644251,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0
+      },
+      "multi": {
+        "rounds": 40,
+        "submitted": 3,
+        "promoted": 0,
+        "budget_ended": 37,
+        "evolution_tokens": 1643841,
+        "formal_tool_calls": 0,
+        "ablation_attempts": 0
+      }
+    }
+  },
+  "C": {
+    "protocol": {
+      "model": "deepseek-flash",
+      "repeats_per_case": 3,
+      "adapt_rounds": 3,
+      "lock": {
+        "baseline": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "stage21": "9f0c9daee759da265c9dc65a6c00f6f20bd375b071531203756010622f02d7c9",
+        "stage22": "9f0c9daee759da265c9dc65a6c00f6f20bd375b071531203756010622f02d7c9"
+      },
+      "hashes": {
+        "level1": "8c85acec2e5da27177a96ce29c9c0c7385ed726261ba2e14344b1fcac01070e7",
+        "level2": "7e23e0889c65b187c4353a1f9ca583f5145ffc849e2cf419f41e562b96e37a3f",
+        "level3": "5b27be4f499c2cd18ef9531be5e19ee28ad7ea31a29d57065327f6f107d8d09a"
+      },
+      "suite_hash": "357bd14d674b85913a0e88d08624c486308e210de1f90cb9d8739c231f7fe02c",
+      "facts_hashes": {
+        "level1": "1c6145032c8eb210886813d0ce21930b2525b5ff2c6bc74038610b6d1b8a8457",
+        "level2": "1c6145032c8eb210886813d0ce21930b2525b5ff2c6bc74038610b6d1b8a8457",
+        "level3": "b2d6599a8f42d842c549e451e957c54658e8bfbee06381c790253c77806cd3f8"
+      }
+    },
+    "status": "blocked_by_provider_billing",
+    "coverage": {
+      "level1": {
+        "baseline": {
+          "attempts": 60,
+          "billing_failures": 60
+        },
+        "stage21": {
+          "attempts": 60,
+          "billing_failures": 60
+        },
+        "stage22": {
+          "attempts": 60,
+          "billing_failures": 60
+        }
+      },
+      "level2": {
+        "baseline": {
+          "attempts": 30,
+          "billing_failures": 30
+        },
+        "stage21": {
+          "attempts": 30,
+          "billing_failures": 30
+        },
+        "stage22": {
+          "attempts": 30,
+          "billing_failures": 30
+        }
+      },
+      "level3": {
+        "baseline": {
+          "attempts": 60,
+          "billing_failures": 60
+        },
+        "stage21": {
+          "attempts": 60,
+          "billing_failures": 54
+        },
+        "stage22": {
+          "attempts": 60,
+          "billing_failures": 54
+        }
+      },
+      "adaptation_test": {
+        "before": {
+          "attempts": 60,
+          "billing_failures": 60
+        },
+        "after": {
+          "attempts": 60,
+          "billing_failures": 60
+        }
+      }
+    }
+  }
+}
