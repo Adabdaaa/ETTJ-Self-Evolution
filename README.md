@@ -206,3 +206,23 @@ git checkout <hash> -- <文件路径>       # 单独回滚某个文件
 - 可运行的节点打 tag，例如 `git tag v0.1.0 && git push --tags`
 - 当前推送代理配置在仓库本地（`http.proxy=127.0.0.1:10808`），不影响其他项目
 
+
+## 文本自进化 Demo
+
+从开发失败轨迹生成一份 Prompt 或纯文本 Skill，再用相同模型和只读 SQLite 合成库对照两组留出题。入口为 [scripts/try_evolution.py](scripts/try_evolution.py)，版本加载见 [ettj/harness.py](ettj/harness.py)。
+
+Windows 安装实验依赖：
+
+```powershell
+python -m pip install -e '.[dev,ollama,openai]'
+```
+
+本地 Ollama 实验：
+
+```powershell
+python -m scripts.try_evolution --out .\data\exports\evolution-demo
+```
+
+使用团队 DeepSeek API 时，运行命令加上 `--provider deepseek`，通过环境变量或 `--env-file` 读取 `DEEPSEEK_API_KEY`。自定义网关可设置 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_MODEL`。输出目录必须是新目录。报告保留版本哈希、逐题答案、工具调用、耗时和 token 用量。
+
+已运行的第二轮 DeepSeek 实验中，基线和候选均为 4/4；候选在 4 道题上读取了生成的 Skill，SQL 查询由 10 次降至 8 次，模型用量由 8,070 增至 15,257 token。完整实验范围见 [实施计划](docs/superpowers/plans/2026-12-09-self-evolving-harness.md)。

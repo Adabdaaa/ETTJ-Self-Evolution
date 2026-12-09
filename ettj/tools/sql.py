@@ -49,13 +49,13 @@ def get_engine() -> Engine:
         cur = dbapi_conn.cursor()  # 游标：在这条连接上执行 SQL 的句柄
         try:
             if settings.sql_read_only:  # 对应 .env 里的 SQL_READ_ONLY=true
-                # 唯一的一道只读防线：本会话设成只读事务，之后任何写操作都会被 MySQL 拒绝
+                # Reject the connection if MySQL cannot establish the read-only session.
                 cur.execute("SET SESSION TRANSACTION READ ONLY")
-            # 单条语句最多跑 15 秒，超时由服务器中断查询，避免大表全扫描把连接拖死
-            cur.execute(f"SET SESSION max_execution_time = {TIMEOUT_MS}")
-        except Exception:
-            # 老版本 MySQL 不支持 max_execution_time 时忽略，不阻断连接
-            pass
+            try:
+                cur.execute(f"SET SESSION max_execution_time = {TIMEOUT_MS}")
+            except Exception:
+                # Older servers may lack the optional statement timeout.
+                pass
         finally:
             cur.close()  # 无论成功失败都关闭游标，避免连接泄漏
 

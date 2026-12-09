@@ -17,6 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ollama = ["langchain-ollama>=1.2,<2"]
 deepseek = ["langchain-deepseek>=1.2"]
 openai = ["langchain-openai>=1.8"]
 anthropic = ["langchain-anthropic>=1.7"]

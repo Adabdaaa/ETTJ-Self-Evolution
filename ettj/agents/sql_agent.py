@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import Sequence
 
 from langchain.agents import create_agent
-from langchain_core.tools import BaseTool
+from langchain_core.tools import BaseTool, tool
 
 from ..config import PROJECT_ROOT
+from ..harness import Harness
 from ..middleware.audit import AuditMiddleware
 from ..middleware.trim import build_trim_middleware
 from ..models import get_model
@@ -25,6 +26,7 @@ def build_sql_agent(
     *,
     model=None,
     tools: Sequence[BaseTool] | None = None,
+    harness: Harness | None = None,
     checkpointer=None,
     use_audit: bool = True,
     use_trim: bool = True,
@@ -40,10 +42,24 @@ def build_sql_agent(
         middleware.append(AuditMiddleware())   # 打日志：每轮用了什么工具、写了什么 SQL
     if use_trim:
         middleware.append(build_trim_middleware())   # 上下文裁剪：只清旧工具返回，不动对话
+    system_prompt = load_system_prompt() if harness is None else harness.prompt
+    agent_tools = list(SQL_TOOLS if tools is None else tools)
+    if harness is not None and harness.skills:
+        @tool
+        def read_skill(name: str) -> str:
+            """Read the full instructions for a skill by its listed name."""
+            return harness.skills.get(name, "Unknown skill")
+
+        catalog = "\n".join(
+            f"- {name}: {' '.join(body.splitlines()[:2])}"
+            for name, body in harness.skills.items()
+        )
+        system_prompt += "\n\nAvailable skills (read with read_skill when relevant):\n" + catalog
+        agent_tools.append(read_skill)
     return create_agent(
         model if model is not None else get_model(),
-        tools=list(tools) if tools is not None else list(SQL_TOOLS),
-        system_prompt=load_system_prompt(),
+        tools=agent_tools,
+        system_prompt=system_prompt,
         middleware=middleware,
         checkpointer=checkpointer,
         debug=debug,
