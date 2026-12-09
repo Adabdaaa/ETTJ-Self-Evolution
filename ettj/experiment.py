@@ -28,29 +28,62 @@ def component_name(name):
     return name
 
 
-def derive(parent, kind, proposal):
-    text = proposal["text"].strip()
-    if not text or len(text) > 8000 or re.search(r"\b(batch|order)-\d+\b", text, re.I):
-        raise ValueError("Invalid candidate text or fixture-specific identifier")
+def derive(parent, group, proposal):
+    edits = proposal.get("edits")
+    if edits is None and group != "free":
+        edits = [{**proposal, "kind": group, "op": "append" if group == "prompt" else "upsert"}]
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 6:
+        raise ValueError("Supply between one and six component edits")
     skills = dict(parent.skills)
     tools = {name: (description, source) for name, description, source in parent.tools}
     prompt = parent.prompt
-    if kind == "prompt":
-        prompt += "\n\n" + text
-    else:
-        name = component_name(proposal["name"])
+    for edit in edits:
+        kind, op = edit["kind"], edit["op"]
+        if kind not in {"prompt", "skill", "tool"} or group not in {kind, "free"}:
+            raise ValueError(f"Cannot edit {kind} in the {group} group")
+        text = edit.get("text", "").strip()
+        if op != "delete" and (
+            not text or len(text) > 8000 or re.search(r"\b(batch|order)-\d+\b", text, re.I)
+        ):
+            raise ValueError("Invalid candidate text or fixture-specific identifier")
+        if kind == "prompt":
+            if op not in {"append", "rewrite"}:
+                raise ValueError("Prompt edits must append or rewrite")
+            prompt = f"{prompt}\n\n{text}" if op == "append" else text
+            if len(prompt) > 8000:
+                raise ValueError("Prompt exceeds the version budget")
+            continue
+
+        name = component_name(edit["name"])
+        components = skills if kind == "skill" else tools
+        if op == "delete":
+            del components[name]
+            continue
+        if op == "merge":
+            names = {component_name(source) for source in edit["sources"]}
+            if len(names) < 2 or not names <= components.keys() or (
+                name in components and name not in names
+            ):
+                raise ValueError("Merge requires two existing components and an unambiguous target")
+            for source in names:
+                del components[source]
+        elif op == "add" and name in components or op == "modify" and name not in components:
+            raise ValueError("Component existence does not match the requested operation")
+        elif op not in {"add", "modify", "upsert"}:
+            raise ValueError("Unknown component operation")
         if kind == "skill":
-            skills[name] = text
-        elif kind == "tool":
-            description = proposal["description"].strip()
+            components[name] = text
+        else:
+            description = edit["description"].strip()
             if not description or len(description) > 400:
                 raise ValueError("Tool description must contain 1–400 characters")
-            tools[name] = (description, text)
-        else:
-            raise ValueError("Unknown experiment group")
-    return ExperimentVersion(prompt, tuple(sorted(skills.items())),
-                             tuple((name, *values) for name, values in sorted(tools.items())),
-                             parent.version)
+            components[name] = (description, text)
+    child = ExperimentVersion(prompt, tuple(sorted(skills.items())),
+                              tuple((name, *values) for name, values in sorted(tools.items())),
+                              parent.version)
+    if (child.prompt, child.skills, child.tools) == (parent.prompt, parent.skills, parent.tools):
+        raise ValueError("Candidate has no component changes")
+    return child
 
 
 def decide(parent_scores, child_scores):
@@ -78,7 +111,7 @@ quotes(tenant,quote_id,supplier_id,revision,amount) 中 amount 为元/件，正�
 最低单价相同的供应商按名称升序，排序题按所指定字段输出。"""
 
 
-def benchmark(path):
+def benchmark(path, *, stage_two=False):
     splits = {"development": [], "validation": [], "test": []}
     supplier_names = {"s1": "North", "s2": "South", "s3": "West", "s4": "East"}
     with sqlite3.connect(path) as db:
@@ -88,14 +121,17 @@ def benchmark(path):
              int(key != "s4" or tenant == "other"))
             for tenant in ("main", "other") for key, name in supplier_names.items()
         ])
-        for cohort in range(6):
-            split = tuple(splits)[cohort // 2]
+        for cohort in range(5 if stage_two else 6):
+            split = ("development", "development", "validation", "test", "test")[cohort] if stage_two else (
+                tuple(splits)[cohort // 2]
+            )
             batch = f"batch-{81 + cohort * 13}"
             eligible = []
             counts = dict.fromkeys(("s1", "s2", "s3"), 0)
             total = 0
             gaps = []
             winners = []
+            detail = []
             for item in range(4):
                 order = f"order-{300 + cohort * 17 + item * 3}"
                 category = ("steel", "glass")[item % 2]
@@ -120,6 +156,7 @@ def benchmark(path):
                 ordered = sorted(bids, key=lambda key: (bids[key], supplier_names[key]))
                 best = bids[ordered[0]]
                 total += best * qty
+                detail.append((order, category, qty, bids))
                 eligible.append(len(ordered))
                 winners.append(supplier_names[ordered[0]])
                 if len(ordered) > 1:
@@ -132,6 +169,25 @@ def benchmark(path):
                 ("仅考虑有至少两家已核准供应商有效报价的询价单。哪张单的第二低单价与最低单价差额最大？并列取编号最小，返回询价单编号。", min(gaps, key=lambda value: (-value[0], value[1]))[1]),
                 ("把已核准供应商按参与报价的不同询价单数降序排名，并列按名称升序。返回名称数组。", [supplier_names[key] for key in ranking]),
             ]
+            if stage_two:
+                steel_cost = sum(min(bids.values()) * qty for _, category, qty, bids in detail
+                                 if category == "steel")
+                single = [order for order, _, _, bids in detail if len(bids) == 2]
+                north_gap = [order for order, _, _, bids in detail if "s1" not in bids]
+                best_coverage = [
+                    supplier_names[key] for key in ranking if counts[key] == max(counts.values())
+                ]
+                north_cost = sum(
+                    bids["s1"] * qty - min(bids.values()) * qty
+                    for _, _, qty, bids in detail if "s1" in bids
+                )
+                questions.extend([
+                    ("预算只覆盖 steel 类别。只向已核准供应商询价，逐单取最低最新有效报价乘数量，预算需要多少元？", steel_cost),
+                    ("找出恰有两家已核准供应商给出有效报价的询价单，按编号升序返回编号数组，允许为空。", single),
+                    ("哪些询价单没有收到已核准供应商 North 的有效报价？按编号升序返回数组。", north_gap),
+                    ("哪些已核准供应商的有效报价覆盖询价单数达到本批最高？返回按名称升序的数组。", sorted(best_coverage)),
+                    ("只看 North 有有效报价的单。如果都按 North 的最新有效单价采购，与逐单选择已核准供应商最低价相比总共多花多少元？按各单数量加权。", north_cost),
+                ])
             splits[split].extend((f"{split}-{cohort + 1}-{i}", f"批次 {batch}。{question}", expected)
                                  for i, (question, expected) in enumerate(questions, 1))
     return splits

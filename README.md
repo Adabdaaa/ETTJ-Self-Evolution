@@ -227,16 +227,18 @@ python -m scripts.try_evolution --out .\data\exports\evolution-demo
 
 已运行的第二轮 DeepSeek 实验中，基线和候选均为 4/4；候选在 4 道题上读取了生成的 Skill，SQL 查询由 10 次降至 8 次，模型用量由 8,070 增至 15,257 token。完整实验范围见 [实施计划](docs/superpowers/plans/2026-12-09-self-evolving-harness.md)。
 
-### 多代对照实验
+### 第二阶段对照实验
 
-`scripts.compare_evolution` 从同一个初始 Harness 开始独立推进 Prompt、Skill 和 Tool 三组。30 题按批次划分为开发、验证、最终测试各 10 题。候选在相同验证题上净增通过题且没有逐题回退时才作为下一代父版本。各组锁定版本后再使用最终测试集。
+[对照脚本](scripts/compare_evolution.py) 从同一初始 Harness 启动 Baseline、Prompt、Skill、Tool、Free 五组。Free 可以在同一个候选中组合编辑 Prompt、Skills 和 Tools。Prompt 支持追加或完整重写，技能和工具支持新增、修改、删除与合并。业务事实、查询沙箱、评估器和参考答案由宿主持有。
+
+本阶段合成 SQLite 基准共 50 题，覆盖 10 类任务。20 道开发题、10 道验证题和 20 道独立测试题按批次划分。每个可运行进化组默认生成 5 份候选，每代使用相同上限的 4 道开发题和一次候选生成调用。验证题和最终测试题默认逐题执行两次。候选总正确数须提升，且相同题目序号的通过记录不得退化；未通过时保留父版本。测试答案只在锁定版本后参与评分。
 
 ```powershell
-python -m scripts.compare_evolution --provider deepseek --rounds 2 --out .\data\exports\comparison
+python -m scripts.compare_evolution --provider deepseek --rounds 5 --out .\data\exports\stage2
 ```
 
-Tool 组需要可用的 Docker 守护进程和本地 `python:3.12-slim` 镜像，可用 `--tool-image` 指定另一个本地 Python 镜像。候选仅获得 Runtime 显式传入的查询数据。容器预检、候选自测和验证集上的真实工具调用都有记录。容器预检失败时，报告把 Tool 标记为阻塞，其余组继续。
+Tool 和 Free 需要可用的 Docker 守护进程和本地 `python:3.12-slim` 镜像，可用 `--tool-image` 指定另一个本地 Python 镜像。候选容器只收到 Runtime 显式传出的数据。新增或修改的工具先跑容器自测，再检查验证题上是否实际成功使用。对用到新工具的题，脚本还会撤去这次新增或修改的工具、保留其它组件重跑，对照正确结果是否依赖工具。容器预检失败时，报告标记 Tool 和完整 Free 两组阻塞。
 
-`rounds.json` 记录每代父版本、候选及准入决定；`active.json` 保存组内最终版本；`report.json` 保存冻结后的测试结果。
+`rounds.json` 保存每代父版本、改动、模型用量、耗时、逐题回退和拒绝原因。`candidate-XX/` 保存校验通过的候选源码，即使候选在实测中被拒绝。非法提案原文保存在轮次记录。`report.json` 保存组别最终得分、模型 token 与耗时，费用按调用量记录，实际账单由模型提供方结算。
 
-跨进程继续实验时，用 `--continue-from` 指向已有结果目录，并用新的 `--out` 保存本次结果。继续运行要求提供方、模型和合成库哈希一致。脚本核对活动 Harness 是否对应最后一个获准版本，并从下一代编号继续。已评估过的同一版本复用原测试结果，最终测试答案不进入后续候选生成输入。
+继续实验时，传入 `--continue-from` 和新的 `--out`。脚本核对提供方、模型、数据哈希和重复次数，从上一次获准版本继续。需要复跑 30 题的第一阶段时，加 `--suite stage1 --repeats 1`。同一版本的已锁定测试结果在续跑时复用。
