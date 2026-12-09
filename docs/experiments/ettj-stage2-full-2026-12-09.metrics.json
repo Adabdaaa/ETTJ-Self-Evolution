@@ -1,0 +1,1227 @@
+{
+  "experiment_base_commit": "cdf882a6f5d3421279f5fd364867583ff26f03a0",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "fixture_sha256": "78557d776295ce3059bfb80468b04250a9d019ca5e7cae2c04d7a6a30f9d401c",
+  "tool_image": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "split_counts": {
+    "development": 20,
+    "validation": 10,
+    "test": 20
+  },
+  "round_budget": 5,
+  "repeats": 2,
+  "initial_validation": {
+    "correct": 11,
+    "attempts": 20
+  },
+  "locked_versions": {
+    "baseline": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+    "prompt": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+    "skill": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+    "tool": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+    "free": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b"
+  },
+  "final_test": {
+    "baseline": {
+      "correct": 24,
+      "attempts": 40,
+      "seconds": 106.73,
+      "input_tokens": 112388,
+      "output_tokens": 12611,
+      "total_tokens": 124999
+    },
+    "prompt": {
+      "correct": 24,
+      "attempts": 40,
+      "seconds": 106.73,
+      "input_tokens": 112388,
+      "output_tokens": 12611,
+      "total_tokens": 124999
+    },
+    "skill": {
+      "correct": 24,
+      "attempts": 40,
+      "seconds": 106.73,
+      "input_tokens": 112388,
+      "output_tokens": 12611,
+      "total_tokens": 124999
+    },
+    "tool": {
+      "correct": 24,
+      "attempts": 40,
+      "seconds": 106.73,
+      "input_tokens": 112388,
+      "output_tokens": 12611,
+      "total_tokens": 124999
+    },
+    "free": {
+      "correct": 24,
+      "attempts": 40,
+      "seconds": 106.73,
+      "input_tokens": 112388,
+      "output_tokens": 12611,
+      "total_tokens": 124999
+    }
+  },
+  "test_consistency_by_correct_repeats": {
+    "1": 4,
+    "2": 10,
+    "0": 6
+  },
+  "evolution_cost": {
+    "prompt": {
+      "evolution_tokens": 15579,
+      "runtime_tokens": 316964,
+      "round_seconds": 68.763
+    },
+    "skill": {
+      "evolution_tokens": 21461,
+      "runtime_tokens": 75735,
+      "round_seconds": 39.443
+    },
+    "tool": {
+      "evolution_tokens": 30325,
+      "runtime_tokens": 67297,
+      "round_seconds": 40.958
+    },
+    "free": {
+      "evolution_tokens": 31418,
+      "runtime_tokens": 83128,
+      "round_seconds": 53.623
+    }
+  },
+  "rounds": {
+    "prompt": [
+      {
+        "generation": 1,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "83378aa28bc846c76954282be152d90aab509670edd424dd5a38823485155934",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "validation_gate",
+        "proposed_components": {
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "rewrite": 1
+        },
+        "improved_attempts": 6,
+        "regressed_attempts": 1,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 4,
+            "attempts": 4,
+            "seconds": 11.87,
+            "input_tokens": 13526,
+            "output_tokens": 1521,
+            "total_tokens": 15047
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 16,
+            "attempts": 20,
+            "seconds": 41.35,
+            "input_tokens": 58918,
+            "output_tokens": 5622,
+            "total_tokens": 64540
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 836,
+        "round_seconds": 16.258
+      },
+      {
+        "generation": 2,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "cb28a236867e724d07292661d348c799983bfbce31fff64da90d9630e709ca76",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "validation_gate",
+        "proposed_components": {
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "append": 1
+        },
+        "improved_attempts": 6,
+        "regressed_attempts": 1,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 9.71,
+            "input_tokens": 10057,
+            "output_tokens": 1191,
+            "total_tokens": 11248
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 16,
+            "attempts": 20,
+            "seconds": 45.31,
+            "input_tokens": 54966,
+            "output_tokens": 5549,
+            "total_tokens": 60515
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 1909,
+        "round_seconds": 14.138
+      },
+      {
+        "generation": 3,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "e3d2d8e10dd473c6093843e35d3d8a07f732effd61dbb98ec4382119770340f5",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "validation_gate",
+        "proposed_components": {
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "append": 1
+        },
+        "improved_attempts": 2,
+        "regressed_attempts": 1,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 13.85,
+            "input_tokens": 17874,
+            "output_tokens": 1788,
+            "total_tokens": 19662
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 12,
+            "attempts": 20,
+            "seconds": 41.27,
+            "input_tokens": 58204,
+            "output_tokens": 5514,
+            "total_tokens": 63718
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 2170,
+        "round_seconds": 18.267
+      },
+      {
+        "generation": 4,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "2e1f37cc0d16c5d65154465860f28b4c705c61f0bd4801039a8f0da85fd0b58d",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "validation_gate",
+        "proposed_components": {
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "append": 1
+        },
+        "improved_attempts": 3,
+        "regressed_attempts": 2,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 2,
+            "attempts": 4,
+            "seconds": 11.15,
+            "input_tokens": 11640,
+            "output_tokens": 1322,
+            "total_tokens": 12962
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 12,
+            "attempts": 20,
+            "seconds": 41.86,
+            "input_tokens": 48483,
+            "output_tokens": 5567,
+            "total_tokens": 54050
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 3749,
+        "round_seconds": 14.252
+      },
+      {
+        "generation": 5,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "invalid_json",
+        "proposed_components": {},
+        "proposed_operations": {},
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 0,
+            "attempts": 4,
+            "seconds": 13.1,
+            "input_tokens": 13677,
+            "output_tokens": 1545,
+            "total_tokens": 15222
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 6915,
+        "round_seconds": 5.848
+      }
+    ],
+    "skill": [
+      {
+        "generation": 1,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "skill": 1,
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "add": 1,
+          "rewrite": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 11.42,
+            "input_tokens": 13702,
+            "output_tokens": 1544,
+            "total_tokens": 15246
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 2567,
+        "round_seconds": 7.233
+      },
+      {
+        "generation": 2,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "skill": 1,
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "add": 1,
+          "rewrite": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 9.42,
+            "input_tokens": 10112,
+            "output_tokens": 1161,
+            "total_tokens": 11273
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 2790,
+        "round_seconds": 6.195
+      },
+      {
+        "generation": 3,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "skill": 2,
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "add": 2,
+          "rewrite": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 13.39,
+            "input_tokens": 15886,
+            "output_tokens": 1678,
+            "total_tokens": 17564
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 4784,
+        "round_seconds": 9.06
+      },
+      {
+        "generation": 4,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "skill": 2,
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "add": 2,
+          "rewrite": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 13.18,
+            "input_tokens": 12200,
+            "output_tokens": 1432,
+            "total_tokens": 13632
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 5114,
+        "round_seconds": 8.42
+      },
+      {
+        "generation": 5,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "skill": 2,
+          "prompt": 1
+        },
+        "proposed_operations": {
+          "add": 2,
+          "rewrite": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 12.45,
+            "input_tokens": 16475,
+            "output_tokens": 1545,
+            "total_tokens": 18020
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 6206,
+        "round_seconds": 8.535
+      }
+    ],
+    "tool": [
+      {
+        "generation": 1,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 1
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 10.48,
+            "input_tokens": 13729,
+            "output_tokens": 1495,
+            "total_tokens": 15224
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 3031,
+        "round_seconds": 7.407
+      },
+      {
+        "generation": 2,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": null,
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "group_scope",
+        "proposed_components": {
+          "tool": 1,
+          "skill": 1
+        },
+        "proposed_operations": {
+          "add": 2
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 9.45,
+            "input_tokens": 8949,
+            "output_tokens": 1032,
+            "total_tokens": 9981
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 3652,
+        "round_seconds": 7.108
+      },
+      {
+        "generation": 3,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "6e552dafcd3e239542852b373a443c22f1ad4dabf549a1ba497f38dd3028734e",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_example_mismatch",
+        "proposed_components": {
+          "tool": 3
+        },
+        "proposed_operations": {
+          "add": 3
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 2,
+            "attempts": 4,
+            "seconds": 11.33,
+            "input_tokens": 11174,
+            "output_tokens": 1257,
+            "total_tokens": 12431
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 8089,
+        "round_seconds": 11.668
+      },
+      {
+        "generation": 4,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "e263c60133753f9171c5fea8a97f105c24430fa12ce1147485485e78f58de6d7",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_example_mismatch",
+        "proposed_components": {
+          "tool": 1
+        },
+        "proposed_operations": {
+          "add": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 13.68,
+            "input_tokens": 13523,
+            "output_tokens": 1556,
+            "total_tokens": 15079
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 7361,
+        "round_seconds": 8.526
+      },
+      {
+        "generation": 5,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "5ad8a21fbb4e7708d93162ef8c30dafbcfd253f250ec34344d991c7d75683536",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_example_mismatch",
+        "proposed_components": {
+          "tool": 1
+        },
+        "proposed_operations": {
+          "add": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 9.61,
+            "input_tokens": 13036,
+            "output_tokens": 1546,
+            "total_tokens": 14582
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 8192,
+        "round_seconds": 6.249
+      }
+    ],
+    "free": [
+      {
+        "generation": 1,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "1e2734d6adbe054eb23316f3efd72901a523b40fa623fd39daebbcf5ee67f3bc",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_container_error",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 2
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 2
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 11.59,
+            "input_tokens": 16731,
+            "output_tokens": 1735,
+            "total_tokens": 18466
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 3483,
+        "round_seconds": 10.777
+      },
+      {
+        "generation": 2,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "34220da329b08aed8c9d972b9908ea95ea702768ed8f4cb61a2b60cec80c4ddb",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_container_error",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 2
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 2
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 10.81,
+            "input_tokens": 9942,
+            "output_tokens": 1098,
+            "total_tokens": 11040
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 4643,
+        "round_seconds": 8.989
+      },
+      {
+        "generation": 3,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "2ca558fa433260bd081d4b72cad5e470b14e04718421f3354ae94272e62e3f8e",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_container_error",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 2
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 2
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 14.75,
+            "input_tokens": 14688,
+            "output_tokens": 1669,
+            "total_tokens": 16357
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 6705,
+        "round_seconds": 12.056
+      },
+      {
+        "generation": 4,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "784fc970a3cfc37467e95d41dbaf5091fd0c5bf1851ef84518a4f26566f340ab",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_container_error",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 1
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 13.97,
+            "input_tokens": 12248,
+            "output_tokens": 1393,
+            "total_tokens": 13641
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 7728,
+        "round_seconds": 8.982
+      },
+      {
+        "generation": 5,
+        "parent_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "candidate_version": "691bbdcb5ce6718b4694927a3bc24b6d64b5d973ca32a0f181e171e39a968c2e",
+        "active_version": "549c99e9dfb8bcbbeacfc8372262c1f455f7c8d1f918fb86d7c2565b5e79335b",
+        "accepted": false,
+        "reason": "tool_container_error",
+        "proposed_components": {
+          "prompt": 1,
+          "tool": 1
+        },
+        "proposed_operations": {
+          "append": 1,
+          "add": 1
+        },
+        "improved_attempts": 0,
+        "regressed_attempts": 0,
+        "successful_generated_tool_calls_by_attempt": 0,
+        "ablation_attempts": 0,
+        "tool_contribution_attempts": 0,
+        "metrics": {
+          "development": {
+            "correct": 3,
+            "attempts": 4,
+            "seconds": 20.53,
+            "input_tokens": 21212,
+            "output_tokens": 2412,
+            "total_tokens": 23624
+          },
+          "parent_validation": {
+            "correct": 11,
+            "attempts": 20,
+            "seconds": 52.79,
+            "input_tokens": 54930,
+            "output_tokens": 6324,
+            "total_tokens": 61254
+          },
+          "candidate_validation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "tool_ablation": {
+            "correct": 0,
+            "attempts": 0,
+            "seconds": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        },
+        "proposal_tokens": 8859,
+        "round_seconds": 12.819
+      }
+    ]
+  },
+  "isolated_diagnostic_replay": {
+    "tool_example_mismatches": 5,
+    "free_database_open_errors": 8
+  }
+}
