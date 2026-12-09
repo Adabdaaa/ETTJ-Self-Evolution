@@ -1,3 +1,4 @@
+# 压缩较早的工具结果，保留较新的结果和对话上下文。
 """上下文裁剪：会话越聊越长时，自动清掉旧的工具返回，避免顶到模型上下文上限。
 
 思路：一轮问答里真正占 token 的是 SQL 查询结果（几十上百行数据），
@@ -18,8 +19,11 @@ TRIGGER_TOKENS: int = 12000
 KEEP_TOOL_RESULTS: int = 3
 
 
+# 组装`trim_middleware`。
 def build_trim_middleware() -> ContextEditingMiddleware:
+    # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
     """造一个裁剪中间件，挂到 create_agent 的 middleware 列表里即可生效。"""
+    # 调用 `ContextEditingMiddleware` 处理本步数据，将结果交回调用方。
     return ContextEditingMiddleware(
         edits=[
             ClearToolUsesEdit(

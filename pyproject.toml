@@ -1,8 +1,10 @@
+# 定义包元数据、Python 版本下限和运行依赖。
 [project]
 name = "ettj"
 version = "0.1.0"
 description = "ETTJ - LangChain 1.5 agent workspace"
 requires-python = ">=3.11"
+# 安装核心问答与状态存储能力；按提供方选择下面的扩展依赖。
 dependencies = [
     "langchain>=1.5,<2",
     "langchain-core>=1.8",
@@ -16,6 +18,7 @@ dependencies = [
     "rich>=13",
 ]
 
+# 按模型提供方或开发环境选择可选依赖组。
 [project.optional-dependencies]
 ollama = ["langchain-ollama>=1.2,<2"]
 deepseek = ["langchain-deepseek>=1.2"]
@@ -23,11 +26,13 @@ openai = ["langchain-openai>=1.8"]
 anthropic = ["langchain-anthropic>=1.7"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
+# 从仓库根目录导入项目包，默认收集 tests 下的测试。
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
 
+# 声明检查工具使用的参考行宽和目标 Python 语法版本。
 [tool.ruff]
 line-length = 100
 target-version = "py311"

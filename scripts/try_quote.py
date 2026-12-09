@@ -1,3 +1,4 @@
+# 对照检查报价相关表和价格口径。
 """跑几个典型的「报价分析」查询，看清楚数据能回答什么问题。
 
 用法：python scripts/try_quote.py
@@ -6,21 +7,31 @@
 import sys
 from pathlib import Path
 
+# 调用 `sys.path.insert` 处理本步数据。
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ettj.tools.sql import get_engine
 
 
+# 封装 `show` 对应的职责；输入为 本次数据库连接、`title`、`sql`。
 def show(conn, title: str, sql: str) -> None:
+    # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
     """执行一条 SQL 并打印结果。"""
+    # 将这一步的状态输出到终端。
     print(f"\n=== {title} ===")
+    # 调用 `conn.exec_driver_sql` 处理本步数据，保存为`cur`。
     cur = conn.exec_driver_sql(sql)
+    # 将这一步的状态输出到终端。
     print("列名:", list(cur.keys()))
+    # 逐项遍历`cur.fetchall()`，当前项绑定到 `row`。
     for row in cur.fetchall():
+        # 将这一步的状态输出到终端。
         print("  ", row)
 
 
+# 脚本入口：集中读取参数、执行操作并给出运行结果。
 def main() -> None:
+    # 用上下文管理器管理 `get_engine().connect()` 的生命周期。
     with get_engine().connect() as conn:
         # 1. 真实报价总量：多少物料行拿到了报价、平均几家供应商报价
         show(
@@ -82,9 +93,13 @@ def main() -> None:
         )
 
 
+# 仅直接运行脚本时执行入口；模块被导入时不启动。
 if __name__ == "__main__":
+    # 把可能失败的操作放入显式异常处理范围。
     try:
+        # 调用 `main` 处理本步数据。
         main()
+    # 捕获 `Exception`，进入本地错误处理。
     except Exception as exc:
         # 出错只打一行，不再甩整屏 traceback
         print("出错:", str(exc)[:300])

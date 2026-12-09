@@ -1,3 +1,4 @@
+# 提供本地网页入口，将会话请求转给同一个查询 Agent。
 """网页版对话窗口：只用 Python 标准库，不需要安装任何界面/前端库。
 
 运行：python scripts\try_web.py
@@ -31,20 +32,33 @@ _agent = None  # 复用同一个 Agent，避免每次请求都重新初始化
 _agent_lock = threading.Lock()
 
 
+# 取得`agent`。
 def get_agent():
+    # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
     """第一次用到时创建 Agent（带 checkpointer，所以支持多轮）。"""
+    # 后续赋值更新模块级的 `_agent`。
     global _agent
+    # 用上下文管理器管理 `_agent_lock` 的生命周期。
     with _agent_lock:
+        # 检查 `_agent is None`，满足该条件才走这个分支。
         if _agent is None:
+            # 调用 `build_sql_agent` 处理本步数据，保存为`_agent`。
             _agent = build_sql_agent(checkpointer=get_checkpointer())
+        # 引用现有的 `_agent`，将结果交回调用方。
         return _agent
 
 
+# 封装 `last_ai_text` 对应的职责；输入为 返回给调用方的结果。
 def last_ai_text(result: dict) -> str:
+    # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
     """取 Agent 返回消息里最后一条有文字的模型回复。"""
+    # 逐项遍历`reversed(result['messages'])`，当前项绑定到 `msg`。
     for msg in reversed(result["messages"]):
+        # 检查 `getattr(msg, 'type', '') == 'ai' and getattr(msg, 'text', '').strip()`，满足该条件才走这个分支。
         if getattr(msg, "type", "") == "ai" and getattr(msg, "text", "").strip():
+            # 引用现有的 `msg.text`，将结果交回调用方。
             return msg.text
+    # 设为初始值 `'（模型没有返回内容）'`，将结果交回调用方。
     return "（模型没有返回内容）"
 
 
@@ -152,18 +166,30 @@ q.focus();
 
 # ---------------------------------------------------------------- 服务端逻辑
 class Handler(BaseHTTPRequestHandler):
+    # 封装 `_send` 对应的职责；输入为 `code`、`body`、`content_type`。
     def _send(self, code: int, body: str, content_type: str) -> None:
+        # 调用 `body.encode` 处理本步数据，保存为本次处理的数据。
         data = body.encode("utf-8")
+        # 调用 `self.send_response` 处理本步数据。
         self.send_response(code)
+        # 调用 `self.send_header` 处理本步数据。
         self.send_header("Content-Type", content_type)
+        # 调用 `self.send_header` 处理本步数据。
         self.send_header("Content-Length", str(len(data)))
+        # 调用 `self.end_headers` 处理本步数据。
         self.end_headers()
+        # 调用 `self.wfile.write` 处理本步数据。
         self.wfile.write(data)
 
+    # 封装 `do_GET` 对应的职责。
     def do_GET(self) -> None:
+        # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
         """只提供首页；其他路径一律 404。"""
+        # 检查 `self.path not in ('/', '/index.html')`，满足该条件才走这个分支。
         if self.path not in ("/", "/index.html"):
+            # 调用 `self._send` 处理本步数据。
             self._send(404, "not found", "text/plain; charset=utf-8")
+            # 结束当前调用，不再执行后续分支。
             return
         # 把模型名、库信息、初始会话号填进页面
         page = (
@@ -171,63 +197,103 @@ class Handler(BaseHTTPRequestHandler):
             .replace("MODEL_DB_PLACEHOLDER", settings.mask_mysql())
             .replace("MODEL_THREAD_PLACEHOLDER", uuid.uuid4().hex[:8])
         )
+        # 调用 `self._send` 处理本步数据。
         self._send(200, page, "text/html; charset=utf-8")
 
+    # 封装 `do_POST` 对应的职责。
     def do_POST(self) -> None:
+        # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
         """接收一个问题，调 Agent 查库，把回答以 JSON 返回。"""
+        # 检查 `self.path != '/ask'`，满足该条件才走这个分支。
         if self.path != "/ask":
+            # 调用 `self._send` 处理本步数据。
             self._send(404, "not found", "text/plain; charset=utf-8")
+            # 结束当前调用，不再执行后续分支。
             return
 
+        # 调用 `int` 处理本步数据，保存为`length`。
         length = int(self.headers.get("Content-Length") or 0)
+        # 把可能失败的操作放入显式异常处理范围。
         try:
+            # 将 JSON 文本解析成对象，保存为运行时传给候选工具的 JSON 数据。
             payload = json.loads(self.rfile.read(length) or b"{}")
+        # 捕获 `json.JSONDecodeError`，进入本地错误处理。
         except json.JSONDecodeError:
+            # 调用 `self._send` 处理本步数据。
             self._send(400, '{"answer":"请求格式不对"}', "application/json; charset=utf-8")
+            # 结束当前调用，不再执行后续分支。
             return
 
+        # 调用 `(payload.get('question') or '').strip` 处理本步数据，保存为`question`。
         question = (payload.get("question") or "").strip()
+        # 按 `(payload.get('thread') or '').strip() or uuid.uuid4().hex[:8]` 计算，保存为`thread`。
         thread = (payload.get("thread") or "").strip() or uuid.uuid4().hex[:8]
+        # 检查 `not question`，满足该条件才走这个分支。
         if not question:
+            # 调用 `self._send` 处理本步数据。
             self._send(400, '{"answer":"问题不能为空"}', "application/json; charset=utf-8")
+            # 结束当前调用，不再执行后续分支。
             return
 
+        # 把可能失败的操作放入显式异常处理范围。
         try:
             # 只传本轮问题，历史由 checkpointer 按 thread 自动带回来
             result = get_agent().invoke(
                 {"messages": [{"role": "user", "content": question}]},
                 config=thread_config(thread),
             )
+            # 调用 `last_ai_text` 处理本步数据，保存为`answer`。
             answer = last_ai_text(result)
+        # 捕获 `Exception`，进入本地错误处理。
         except Exception as exc:
+            # 按 `'出错：' + str(exc)[:300]` 计算，保存为`answer`。
             answer = "出错：" + str(exc)[:300]
 
+        # 将对象序列化为 JSON 文本，保存为`body`。
         body = json.dumps({"answer": answer, "thread": thread}, ensure_ascii=False)
+        # 调用 `self._send` 处理本步数据。
         self._send(200, body, "application/json; charset=utf-8")
 
+    # 封装 `log_message` 对应的职责。
     def log_message(self, *args) -> None:
+        # 保留原文档字符串；它也可能被工具接口用作模型可见说明。
         """屏蔽默认的访问日志，控制台只留启动信息。"""
+        # 结束当前调用，不再执行后续分支。
         return
 
 
+# 脚本入口：集中读取参数、执行操作并给出运行结果。
 def main() -> None:
+    # 计算 `f'http://{HOST}:{PORT}'`，保存为`url`。
     url = f"http://{HOST}:{PORT}"
+    # 将这一步的状态输出到终端。
     print("模型:", settings.model)
+    # 将这一步的状态输出到终端。
     print("数据库:", settings.mask_mysql())
+    # 将这一步的状态输出到终端。
     print(f"页面地址: {url}  （关掉这个窗口服务就停了）")
 
     server = ThreadingHTTPServer((HOST, PORT), Handler)  # 多线程，避免一个请求卡住全部
     threading.Timer(1.0, lambda: webbrowser.open(url)).start()  # 1 秒后自动打开浏览器
     try:
+        # 调用 `server.serve_forever` 处理本步数据。
         server.serve_forever()
+    # 捕获 `KeyboardInterrupt`，进入本地错误处理。
     except KeyboardInterrupt:
+        # 将这一步的状态输出到终端。
         print("\n已停止")
     finally:
+        # 调用 `server.server_close` 处理本步数据。
         server.server_close()
 
 
+# 仅直接运行脚本时执行入口；模块被导入时不启动。
 if __name__ == "__main__":
+    # 把可能失败的操作放入显式异常处理范围。
     try:
+        # 调用 `main` 处理本步数据。
         main()
+    # 捕获 `Exception`，进入本地错误处理。
     except Exception as exc:
+        # 将这一步的状态输出到终端。
         print("出错:", str(exc)[:300])
