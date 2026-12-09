@@ -111,8 +111,11 @@ quotes(tenant,quote_id,supplier_id,revision,amount) 中 amount 为元/件，正�
 最低单价相同的供应商按名称升序，排序题按所指定字段输出。"""
 
 
-def benchmark(path, *, stage_two=False):
+def benchmark(path, *, stage_two=False, stage_21=False):
     splits = {"development": [], "validation": [], "test": []}
+    if stage_21:
+        stage_two = True
+        splits["historical"] = []
     supplier_names = {"s1": "North", "s2": "South", "s3": "West", "s4": "East"}
     with sqlite3.connect(path) as db:
         db.executescript(SCHEMA)
@@ -121,8 +124,11 @@ def benchmark(path, *, stage_two=False):
              int(key != "s4" or tenant == "other"))
             for tenant in ("main", "other") for key, name in supplier_names.items()
         ])
-        for cohort in range(5 if stage_two else 6):
-            split = ("development", "development", "validation", "test", "test")[cohort] if stage_two else (
+        for cohort in range(7 if stage_21 else 5 if stage_two else 6):
+            split = ("development", "development", "validation", "historical", "historical",
+                     "test", "test")[cohort] if stage_21 else (
+                ("development", "development", "validation", "test", "test")[cohort]
+            ) if stage_two else (
                 tuple(splits)[cohort // 2]
             )
             batch = f"batch-{81 + cohort * 13}"
@@ -188,6 +194,7 @@ def benchmark(path, *, stage_two=False):
                     ("哪些已核准供应商的有效报价覆盖询价单数达到本批最高？返回按名称升序的数组。", sorted(best_coverage)),
                     ("只看 North 有有效报价的单。如果都按 North 的最新有效单价采购，与逐单选择已核准供应商最低价相比总共多花多少元？按各单数量加权。", north_cost),
                 ])
-            splits[split].extend((f"{split}-{cohort + 1}-{i}", f"批次 {batch}。{question}", expected)
+            label = "test" if split == "historical" else split
+            splits[split].extend((f"{label}-{cohort + 1}-{i}", f"批次 {batch}。{question}", expected)
                                  for i, (question, expected) in enumerate(questions, 1))
     return splits
