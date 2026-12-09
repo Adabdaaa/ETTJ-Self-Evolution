@@ -29,3 +29,5 @@ B 在修复深读接口递归错误后从完整轮次续跑。中断前已完成
 代码实现了按需读取、候选快照、版本绑定授权、预算后移交和双路径晋升。正式 A/B 没有达到提交率、Token 降幅、Tool 贡献和连续晋升目标。未使用留出结果修改准入条件。
 
 [脱敏结构化数据](ettj-stage22.metrics.json)
+
+后续已使用 OpenRouter 完成独立补跑。结果见 [OpenRouter 补跑报告](ettj-stage22-openrouter.md)。
