@@ -26,6 +26,7 @@ from ettj.autonomous import (
 from ettj.continuous import DECISIONS, Workspace, compact_history, promotion_decision
 from ettj.experiment import FACTS, ExperimentVersion, benchmark
 from ettj.tool_container import ToolContainer
+from ettj.minimal import MinimalWorkspace
 from scripts.compare_evolution import (
     BASELINE, archive_candidate, component_diff, evaluate, metrics, scores, successful_calls,
 )
@@ -168,6 +169,15 @@ def develop(model, lab, checkpoint=None):
             "(add :call for original tool arguments). Archived context is optional; do not reopen observations "
             "that are already sufficient for the next action. Save useful drafts. Marking ready authorizes its exact "
             "version for automatic final handoff; use discard to revoke authorization."
+        )
+    if isinstance(lab, MinimalWorkspace):
+        prompt = (
+            f"You improve a SQL assistant. Scope: {allowed}. Use virtual files to inspect, edit, test, and "
+            "submit a useful candidate. Host and development files are read only. "
+            "Tool code must process Runtime payloads in Docker and pass a self-test before submission. "
+            "Use general instructions, without hard-coded case identifiers or answers. "
+            f"Budget: {MAX_MODEL_CALLS} model calls, {MAX_EDITS} edits, {MAX_TOOL_TESTS} tool tests "
+            f"and {MAX_DEV_RUNS} development reruns. You decide which actions are worthwhile."
         )
     agent = create_agent(model, lab.tools(), system_prompt=prompt, middleware=[limit_model, observe_tools])
     error = None

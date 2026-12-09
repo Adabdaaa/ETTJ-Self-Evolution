@@ -1,5 +1,7 @@
 # ETTJ
 
+> **v0.1.0-research**：ETTJ Self-Evolution 研究原型，非生产发布。见 [实验档案与历史报告](docs/experiments/README.md)。
+
 基于 LangChain 1.5 的 Agent 工作台。当前落地一条完整链路：只读 MySQL 的自然语言问答 Agent。
 
 ## 目录与 LangChain 架构的对应
@@ -271,3 +273,15 @@ python -m scripts.transfer_evolution --previous $stage21 --experiment-b E:/AI/Ar
 ```
 
 A、B 使用 `--resume` 从最后一轮完整归档恢复。回滚使用 `--rollback <variant> <group> <version>`，可选该组起点或已获准版本。C 的逐版本评估结果可按锁定版本复用。使用已有 Docker 和 DeepSeek 配置。
+
+### Stage 2.3 Evolution Harness 小规模对照
+
+在模型权重冻结的条件下，ETTJ 用 SQL Agent 观察模型能否发现 Runtime 缺陷，自主编辑、测试和调试组件，再由独立评估器决定有效能力是否进入下一代。实验分数衡量此链路的表现。
+
+Stage 2.3 比较 Original、Compact 和 Minimal。默认 Tool、Free 各两轮，每组从相同初始 Harness 出发，共用模型、训练分区、评估、容器和资源预算。Minimal 只暴露 `list_files`、`read_file`、`edit_file`、`test`、`submit`。文件树为候选组件的虚拟视图，宿主文件与开发轨迹只读，验证题与留出题不在视图中。路径权限、工具自测和晋升沿用原实现。
+
+```powershell
+python -m scripts.stage22 --experiment minimal --previous E:/AI/Artifacts/ettj-stage21-verified --out E:/AI/Artifacts/ettj-stage23-small
+```
+
+跨提供方复跑时用同一模型路由和新输出目录。报告分别统计编辑、自测、提交、正式验证、晋升，以及 Evolution 和 Runtime 的用量。中断可用相同参数加 `--resume`。

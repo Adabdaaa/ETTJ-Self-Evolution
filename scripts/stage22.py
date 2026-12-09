@@ -8,6 +8,7 @@ from pathlib import Path
 from ettj.autonomous import CandidateLab
 from ettj.continuous import Workspace
 from ettj.tool_container import ToolContainer
+from ettj.minimal import MinimalWorkspace
 from scripts.compare_evolution import BASELINE, evaluate, metrics
 from scripts.stage21 import GROUPS, PROTOCOL, evolve_group, read, rollback, save, version_from
 from scripts.try_evolution import build_models
@@ -42,8 +43,10 @@ def prepare(previous, experiment):
         raise ValueError("Archived training fixture does not match Stage 2.1")
     if recorded["split_sha256"] != sha256((previous / "suites.json").read_bytes()).hexdigest():
         raise ValueError("Archived training split changed")
-    seeds = {group: BASELINE for group in GROUPS} if experiment == "A" else previous_seeds(previous)
+    seeds = {group: BASELINE for group in GROUPS} if experiment in {"A", "minimal"} else previous_seeds(previous)
     variants = ("original", "compact") if experiment == "A" else ("accuracy", "multi")
+    if experiment == "minimal":
+        variants = ("original", "compact", "minimal")
     return {key: datasets[key] for key in files}, files, hashes, seeds, variants
 
 
@@ -75,7 +78,7 @@ def summary_for(folder):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment", choices=("A", "B"), required=True)
+    parser.add_argument("--experiment", choices=("A", "B", "minimal"), required=True)
     parser.add_argument("--previous", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--provider", default="deepseek", choices=("deepseek",))
@@ -83,12 +86,12 @@ def main():
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--image", default="python:3.12-slim")
     parser.add_argument("--rounds", type=int)
-    parser.add_argument("--groups", nargs="+", default=list(GROUPS), choices=GROUPS)
+    parser.add_argument("--groups", nargs="+", choices=GROUPS)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--rollback", nargs=3, metavar=("VARIANT", "GROUP", "VERSION"))
     args = parser.parse_args()
     root = args.out.resolve()
-    rounds = args.rounds or (5 if args.experiment == "A" else 10)
+    rounds = args.rounds or {"A": 5, "B": 10, "minimal": 2}[args.experiment]
     if not 1 <= rounds <= 10:
         parser.error("Rounds must be between 1 and 10")
     datasets, files, hashes, seeds, variants = prepare(args.previous, args.experiment)
@@ -102,7 +105,7 @@ def main():
     container = ToolContainer(args.image)
     if container.invoke("def run(payload): return payload", {"ok": True}) != {"ok": True}:
         raise RuntimeError("Container probe failed")
-    groups = list(dict.fromkeys(args.groups))
+    groups = list(dict.fromkeys(args.groups or (("tool", "free") if args.experiment == "minimal" else GROUPS)))
     root.mkdir(parents=True, exist_ok=args.resume)
     manifest = {
         "experiment": args.experiment, "rounds": rounds, "groups": groups, "variants": variants,
@@ -132,8 +135,8 @@ def main():
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {}
         for variant, group in expected:
-            workspace = CandidateLab if variant == "original" else Workspace
-            policy = "stage21" if args.experiment == "A" else variant
+            workspace = {"original": CandidateLab, "minimal": MinimalWorkspace}.get(variant, Workspace)
+            policy = variant if args.experiment == "B" else "stage21"
             futures[variant, group] = pool.submit(
                 evolve_group, root / variant / group, group, model, container, datasets, files,
                 initial[group], rounds, initial=seeds[group], workspace=workspace, policy=policy,
